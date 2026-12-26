@@ -1,4 +1,422 @@
-<!doctype html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
-<title>Arcane Cup</title>
-<script>location.replace('https://sadjadtalakoob74.github.io/arcane-cup-web/');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#100d18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Arcane Cup — Fantasy Football</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<div id="game">
+  <canvas id="cv"></canvas>
+
+  
+  <div id="hud">
+    <div id="scoreboard">
+      <div class="team home" id="hudHome">
+        <div class="portrait" id="portraitHome"></div>
+        <div class="info">
+          <div class="name" id="nameHome">WIZARDS</div>
+          <div class="bar"><i id="barBlue"></i></div>
+          <div class="pips" id="pipsHome"><span>✦</span><span>❄</span><span>✹</span><span>☄</span><span>✧</span></div>
+        </div>
+      </div>
+
+      <div class="center">
+        <div id="score">0 - 0</div>
+        <div id="clock">2:00</div>
+      </div>
+
+      <div class="team away" id="hudAway">
+        <div class="info right">
+          <div class="name" id="nameAway">NECROMANCERS</div>
+          <div class="bar"><i id="barPurple"></i></div>
+          <div class="pips" id="pipsAway"><span>☠</span><span>✦</span><span>☽</span><span>✹</span><span>✧</span></div>
+        </div>
+        <div class="portrait" id="portraitAway"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="stagePill" class="stagePill hidden">Emerald Pitch</div>
+  
+  <div id="buffBar" class="buffBar hidden"></div>
+
+  
+  <div id="controls">
+    <div id="joyGhost" aria-hidden="true"></div>
+    <div id="joyBase"><div id="joyKnob"></div></div>
+    <button id="btnPause" class="chipBtn" aria-label="Pause">❚❚</button>
+    <button id="btnSwitch" class="ui-btn round" aria-label="Switch player">
+      <span>⇄</span>
+    </button>
+    <button id="btnPass" class="ui-btn round" aria-label="Pass ball">
+      <span>PASS</span>
+    </button>
+    <button id="btnCast" class="ui-btn round" aria-label="Power spell">
+      <span>POWER</span><i id="castCd"></i>
+    </button>
+    <button id="btnKick" class="ui-btn round" aria-label="Kick">
+      <i class="ring" id="kickRing"></i><span id="kickLabel">KICK</span>
+    </button>
+  </div>
+
+  
+  <div id="splashOverlay" class="splashOverlay" role="button" tabindex="0" aria-label="Tap to start Arcane Cup">
+    <img class="splashBg" src="splash.jpg" alt="Arcane Cup" draggable="false">
+    <div class="splashVignette"></div>
+    <button id="btnSplashOptions" class="splashOptBtn" type="button" aria-label="Options">⚙<span>OPTIONS</span></button>
+    <div class="splashFooter">
+      <div class="splashLoadWrap" id="splashLoadWrap">
+        <div class="splashLoadBar"><div class="splashLoadFill" id="splashLoadFill"></div></div>
+        <div class="splashLoadText">LOADING ARENA...</div>
+      </div>
+      <div class="splashTap hidden" id="splashTap">Tap to start</div>
+    </div>
+  </div>
+
+  
+  <div id="menuOverlay" class="overlay menu mapHub">
+    <div class="menuWrap">
+      <div class="mapTopBar">
+        <div class="mapBrand">
+          <div class="crest heroCrest mapCrest">🏆</div>
+          <div>
+            <div class="titleTag">CHAMPIONS OF THE REALM</div>
+            <h1>ARCANE CUP</h1>
+          </div>
+        </div>
+
+        
+        <div class="matchupPreview" id="menuPreview">
+          <div class="mpSide left">
+            <div class="mpBadge" id="mpHomeBadge"></div>
+            <span class="mpName" id="mpHomeName">Wizards</span>
+          </div>
+          <div class="mpCenter">
+            <span class="mpVs">VS</span>
+            <span class="mpStage" id="mpStageName">Emerald Pitch</span>
+          </div>
+          <div class="mpSide right">
+            <span class="mpName" id="mpAwayName">Necromancers</span>
+            <div class="mpBadge" id="mpAwayBadge"></div>
+          </div>
+        </div>
+
+        
+        <div class="careerCard" id="careerCard"></div>
+      </div>
+
+      <div class="mapBottomDock">
+        <div class="menuBtns mapDockBtns">
+          <button id="btnCup" class="mapDockBtn cup" type="button"><span class="dockOrb">🏆</span><span class="dockLbl">ARCANE CUP</span></button>
+          <button id="btnQuickPlay" class="mapDockBtn" type="button"><span class="dockOrb">⚡</span><span class="dockLbl">QUICK PLAY</span></button>
+          <button id="btnPlay" class="mapDockBtn primary" type="button"><span class="dockOrb">⚽</span><span class="dockLbl">PLAY MATCH</span></button>
+          <button id="btnSettings" class="mapDockBtn" type="button"><span class="dockOrb">⚙</span><span class="dockLbl">SETTINGS</span></button>
+          <button id="btnHow" class="mapDockBtn" type="button"><span class="dockOrb">📖</span><span class="dockLbl">GUIDE</span></button>
+        </div>
+        <p class="hint" id="menuHint">2 min · Normal</p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="cupOverlay" class="overlay hidden">
+    <div class="panel cupPanel">
+      <div class="crest" id="cupCrest">🏆</div>
+      <h2 class="panelTitle" id="cupTitle">ARCANE CUP</h2>
+      <div class="cupModes" id="cupModeTabs">
+        <button type="button" class="cupModeBtn on" data-mode="football">⚽ Football</button>
+        <button type="button" class="cupModeBtn" data-mode="hoops">🏀 Hoops</button>
+        <button type="button" class="cupModeBtn" data-mode="dual">🔥 Dual Cup</button>
+      </div>
+      <p class="sub" id="cupSub">Win 3 knockout rounds to claim the Cup!</p>
+      <div class="cupBracket" id="cupBracket"></div>
+      <div class="menuBtns">
+        <button id="btnCupPlay" class="bigBtn cupShine" type="button">START QUARTERFINAL</button>
+        <button id="btnCupBack" class="bigBtn ghost" type="button">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="setupOverlay" class="overlay hidden">
+    <div class="panel setupPanel">
+      <div class="setupHeader">
+        <h2 class="panelTitle">MATCH SETUP</h2>
+        <button id="btnRandomSetup" class="miniBtn" type="button" title="Randomize Match">🎲 RANDOM</button>
+      </div>
+
+      
+      <div class="setupSteps" id="setupStepTabs" role="tablist" aria-label="Setup steps">
+        <button type="button" class="stepTab on" data-step="0"><span>1</span>Match</button>
+        <button type="button" class="stepTab" data-step="1"><span>2</span>Team</button>
+        <button type="button" class="stepTab" data-step="2"><span>3</span>Rival</button>
+        <button type="button" class="stepTab" data-step="3"><span>4</span>Arena</button>
+      </div>
+
+      
+      <div class="vsBanner hidden" id="vsBanner">
+        <div class="vsTeam left">
+          <div class="vsAvatar" id="vsHomeAvatar"></div>
+          <div class="vsInfo">
+            <div class="vsRole">YOUR TEAM</div>
+            <div class="vsName" id="vsHomeName">WIZARDS</div>
+          </div>
+        </div>
+        <div class="vsPill">VS</div>
+        <div class="vsTeam right">
+          <div class="vsInfo right">
+            <div class="vsRole">OPPONENT</div>
+            <div class="vsName" id="vsAwayName">NECROMANCERS</div>
+          </div>
+          <div class="vsAvatar" id="vsAwayAvatar"></div>
+        </div>
+      </div>
+
+      
+      <div class="setupStepPane" data-step="0">
+        <div class="sportToggle" id="sportToggle" role="tablist" aria-label="Choose sport">
+          <button type="button" class="sportBtn on" data-sport="football">
+            <img class="sportArt" src="sport_football.jpg" alt="" draggable="false">
+            <span class="sportLbl">⚽ FOOTBALL</span>
+          </button>
+          <button type="button" class="sportBtn" data-sport="basketball">
+            <img class="sportArt" src="sport_basketball.jpg" alt="" draggable="false">
+            <span class="sportLbl">🏀 BASKETBALL</span>
+          </button>
+        </div>
+
+        <div class="setupRulesCol">
+        <div class="setupSection">
+          <div class="secHead">
+            <span id="teamSizeLabel">TEAM SIZE</span>
+            <span class="secMeta" id="teamSizeMeta">3 per side</span>
+          </div>
+          <div class="goalGrid" id="teamSizeGrid">
+            <button type="button" class="goalChip" data-teamsize="2" data-players="2" data-team="2" data-size="2" data-teams="2"><strong>2</strong><span>Duo</span></button>
+            <button type="button" class="goalChip" data-teamsize="3" data-players="3" data-team="3" data-size="3" data-teams="3"><strong>3</strong><span>Trio</span></button>
+            <button type="button" class="goalChip" data-teamsize="5" data-players="5" data-team="5" data-size="5" data-teams="5"><strong>5</strong><span>Squad</span></button>
+          </div>
+        </div>
+
+        <div class="setupSection">
+          <div class="secHead">
+            <span id="goalTargetLabel">GOALS TO WIN</span>
+            <span class="secMeta" id="goalTargetMeta">First to 5 goals</span>
+          </div>
+          <div class="goalGrid" id="goalTargetGrid">
+            <button type="button" class="goalChip" data-goals="3"><strong id="goalVal3">3</strong><span>Quick</span></button>
+            <button type="button" class="goalChip" data-goals="5"><strong id="goalVal5">5</strong><span>Standard</span></button>
+            <button type="button" class="goalChip" data-goals="9"><strong id="goalVal9">9</strong><span>Epic</span></button>
+          </div>
+        </div>
+
+        <div class="setupSection" id="matchViewSection">
+          <div class="secHead">
+            <span>MATCH VIEW</span>
+            <span class="secMeta" id="matchViewMeta">Portrait</span>
+          </div>
+          <div class="goalGrid twoCol" id="matchViewGrid">
+            <button type="button" class="goalChip" data-matchview="portrait"><strong>Portrait</strong><span>Vertical</span></button>
+            <button type="button" class="goalChip" data-matchview="horizontal"><strong>Horizontal</strong><span>Landscape</span></button>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      
+      <div class="setupStepPane hidden" data-step="1">
+        <div class="stepShowcase homeShowcase" id="stepHomeShowcase"></div>
+
+        <div class="setupSection">
+          <div class="secHead">
+            <span>CHOOSE YOUR TEAM</span>
+            <span class="secMeta" id="homeTeamPerk">Arcane Nova</span>
+          </div>
+          <div class="cardGrid" id="homeTeamGrid"></div>
+        </div>
+      </div>
+
+      
+      <div class="setupStepPane hidden" data-step="2">
+        <div class="stepShowcase vsShowcase" id="stepVsShowcase"></div>
+
+        <div class="setupSection">
+          <div class="secHead">
+            <span>OPPONENT FACTION</span>
+            <span class="secMeta" id="awayTeamPerk">Soul Hex</span>
+          </div>
+          <div class="chipGrid" id="awayTeamGrid"></div>
+        </div>
+      </div>
+
+      
+      <div class="setupStepPane hidden" data-step="3">
+        <div class="stepShowcase stageShowcase" id="stepStageShowcase"></div>
+
+        <div class="setupSection">
+          <div class="secHead">
+            <span>ARENA STAGE</span>
+            <span class="secMeta" id="stagePerk">Balanced Grass</span>
+          </div>
+          <div class="cardGrid stageGrid" id="stageGrid"></div>
+        </div>
+      </div>
+
+      
+      <div class="stepNav">
+        <button id="btnStepPrev" class="stepNavBtn" type="button">← PREV</button>
+        <span class="stepCounter" id="stepCounter">Step 1 of 4</span>
+        <button id="btnStepNext" class="stepNavBtn next" type="button">NEXT →</button>
+      </div>
+
+      
+      <div class="setupActions">
+        <button id="btnSetupBack" class="bigBtn ghost sm" type="button">BACK</button>
+        <button id="btnStartMatch" class="bigBtn primaryShine" type="button">KICK OFF!</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="howOverlay" class="overlay hidden">
+    <div class="panel howPanel">
+      <div class="howArtCol">
+        <div class="howArtFrame">
+          <img class="howHeroImg" src="guide_hero.jpg" alt="Arcane Cup Arena Guide" draggable="false">
+          <h2 class="panelTitle">HOW TO PLAY</h2>
+        </div>
+        <button id="btnHowBack" class="bigBtn" type="button">GOT IT</button>
+      </div>
+      <div class="howInfoCol">
+        <div class="how">
+          <div><i class="ico joy">✥</i><span>Drag on the <b>stick side</b> to sprint &amp; aim. Change side in Settings.</span></div>
+          <div><i class="ico kick">⚽</i><span><b>KICK / TACKLE:</b> Hold to charge a shot with the ball, or tap to dash-tackle.</span></div>
+          <div><i class="ico pass">➜</i><span><b>PASS:</b> Crisp pass to the teammate in your stick direction and switch to them.</span></div>
+          <div><i class="ico sw">⇄</i><span><b>SWITCH:</b> Jump to another teammate anytime to intercept or position.</span></div>
+          <div><i class="ico cast">✦</i><span><b>POWER:</b> Unleash your faction's signature spell to stun foes &amp; boost speed.</span></div>
+          <div><i class="ico rune">◈</i><span>Grab glowing <b>Arcane Runes</b> on the pitch for Haste, Mana, or Power boosts!</span></div>
+        </div>
+        <p class="hint">Desktop: WASD / Arrows · Space = Kick · F = Pass · Q = Switch · E = Power · P = Pause</p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="settingsOverlay" class="overlay hidden">
+    <div class="panel settings">
+      <h2 class="panelTitle">SETTINGS</h2>
+      <div class="setRows">
+        <div class="setRow">
+          <span class="setLabel">Sound</span>
+          <div class="seg" data-key="sound"><button type="button" data-val="on">On</button><button type="button" data-val="off">Off</button></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Music</span>
+          <div class="seg" data-key="music"><button type="button" data-val="on">On</button><button type="button" data-val="off">Off</button></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Vibration</span>
+          <div class="seg" data-key="vibrate"><button type="button" data-val="on">On</button><button type="button" data-val="off">Off</button></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Difficulty</span>
+          <div class="seg" data-key="difficulty"><button type="button" data-val="easy">Easy</button><button type="button" data-val="normal">Normal</button><button type="button" data-val="hard">Hard</button></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Match length</span>
+          <div class="seg" data-key="minutes"><button type="button" data-val="1">1 min</button><button type="button" data-val="2">2 min</button><button type="button" data-val="3">3 min</button></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Stick side</span>
+          <div class="seg" data-key="stickSide"><button type="button" data-val="left">Left</button><button type="button" data-val="right">Right</button></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Controller size</span>
+          <div class="seg" data-key="ctrlSize"><button type="button" data-val="small">Small</button><button type="button" data-val="medium">Medium</button><button type="button" data-val="large">Large</button></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Ball skin <small id="ballUnlockHint" class="unlockHint"></small></span>
+          <div class="seg" data-key="ballSkin"><button type="button" data-val="classic">Classic</button><button type="button" data-val="golden" id="btnGoldenBall">Golden</button></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Crown badge <small id="crownUnlockHint" class="unlockHint"></small></span>
+          <div class="seg" data-key="crownBadge"><button type="button" data-val="off">Off</button><button type="button" data-val="on" id="btnCrownBadge">Crown</button></div>
+        </div>
+      </div>
+      <p class="hint" id="settingsNote">Changes apply at once and are saved on this device.</p>
+      <button id="btnSettingsDone" class="bigBtn" type="button">DONE</button>
+    </div>
+  </div>
+
+  
+  <div id="pauseOverlay" class="overlay hidden">
+    <div class="panel">
+      <div class="crest">❚❚</div>
+      <h2 class="panelTitle">PAUSED</h2>
+      <div class="overlayScoreline">
+        <div class="scorePortrait" id="pauseHomePortrait"></div>
+        <p class="sub" id="pauseScore">Wizards 0 - 0 Necromancers</p>
+        <div class="scorePortrait" id="pauseAwayPortrait"></div>
+      </div>
+      <div class="menuBtns">
+        <button id="btnResume" class="bigBtn primaryShine" type="button">RESUME</button>
+        <button id="btnRestart" class="bigBtn ghost" type="button">RESTART MATCH</button>
+        <button id="btnPauseSetup" class="bigBtn ghost" type="button">CHANGE TEAM / STAGE</button>
+        <button id="btnPauseSettings" class="bigBtn ghost" type="button">SETTINGS</button>
+        <button id="btnPauseMenu" class="bigBtn ghost" type="button">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="endOverlay" class="overlay hidden">
+    <div class="panel endPanel">
+      <div class="endHeroCard">
+        <img id="endVictoryImg" class="endVictoryImg" src="victory/wizards.jpg" alt="Champion Victory" draggable="false">
+        <div class="endHeroOverlay">
+          <div class="endHeroTop">
+            <div class="crest" id="endCrest">✦</div>
+            <h1 id="endTitle">FULL TIME</h1>
+          </div>
+          <div class="overlayScoreline">
+            <div class="scorePortrait" id="endHomePortrait"></div>
+            <div id="endScore">0 - 0</div>
+            <div class="scorePortrait" id="endAwayPortrait"></div>
+          </div>
+          <p class="sub" id="endSub">Wizards vs Necromancers</p>
+        </div>
+      </div>
+      <div class="endRightCol">
+        <div class="matchStats" id="matchStats"></div>
+        <div class="menuBtns">
+          <button id="btnAgain" class="bigBtn primaryShine" type="button">PLAY AGAIN</button>
+          <button id="btnEndSetup" class="bigBtn ghost" type="button">CHANGE TEAM / STAGE</button>
+          <button id="btnEndMenu" class="bigBtn ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="app-version.js?v=1"></script>
+<script src="vendor/supabase.js?v=1"></script>
+<script src="supabase-config.js?v=1"></script>
+<script src="shared.js?v=7"></script>
+<script src="supabase-sync.js?v=3"></script>
+<script src="supabase-updater.js?v=1"></script>
+<script>
+  (window.ArcaneSupabase ? ArcaneSupabase.ready() : Promise.resolve()).finally(function () {
+    var s = document.createElement('script');
+    s.src = 'game.js?v=9';
+    document.body.appendChild(s);
+  });
+</script>
+</body>
+</html>
