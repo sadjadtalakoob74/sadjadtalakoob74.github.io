@@ -8,7 +8,7 @@
 <title>Arcane Cup — Fantasy Basketball</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="basketball.css">
+<link rel="stylesheet" href="basketball.css?v=2">
 </head>
 <body>
 <div id="app">
@@ -49,6 +49,18 @@
   </div>
 
   
+  <div id="ftueBackdrop" class="ftueBackdrop hidden" aria-hidden="true"></div>
+  <div id="ftueBar" class="ftueBar hidden" role="status" aria-live="polite">
+    <div class="ftueHead">
+      <span class="ftueBadge">TRAINING</span>
+      <div class="ftueDots" id="ftueDots"><i></i><i></i><i></i><i></i><i></i></div>
+      <button id="btnFtueSkip" class="ftueSkipBtn" type="button">SKIP</button>
+    </div>
+    <div class="ftueTitle" id="ftueTitle">DRIBBLE &amp; MOVE</div>
+    <div class="ftueMsg" id="ftueMsg">Drag the stick to dribble upcourt!</div>
+  </div>
+
+  
   <div id="shotMeterWrap" class="hidden">
     <div id="shotSweetSpot"></div>
     <div id="shotMeterFill"></div>
@@ -56,6 +68,7 @@
 
   
   <div id="controls">
+    <button id="btnSettings" type="button" aria-label="Settings">⚙</button>
     <button id="btnPause" type="button" aria-label="Pause">❚❚</button>
     <div id="joyBase"><div id="joyKnob"></div></div>
 
@@ -96,6 +109,49 @@
   </div>
 
   
+  <div id="settingsOverlay" class="overlay hidden">
+    <div class="panel settingsPanel">
+      <div class="setHeader">
+        <button id="btnSettingsBack" class="setBackBtn" type="button">← BACK</button>
+        <h1>SETTINGS</h1>
+        <button id="btnSettingsDone" class="setDoneBtn" type="button">DONE</button>
+      </div>
+      <div class="setRows">
+        <div class="setRow">
+          <span class="setLabel">Difficulty</span>
+          <div class="seg" data-key="difficulty">
+            <button type="button" data-val="easy">Easy</button>
+            <button type="button" data-val="normal">Normal</button>
+            <button type="button" data-val="hard">Hard</button>
+          </div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Character / Team</span>
+          <div class="seg segWrap" data-key="homeTeam" id="setHomeTeamSeg"></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Stage / Arena</span>
+          <div class="seg segWrap" data-key="stage" id="setStageSeg"></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Sound</span>
+          <div class="seg" data-key="sound">
+            <button type="button" data-val="on">On</button>
+            <button type="button" data-val="off">Off</button>
+          </div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Music</span>
+          <div class="seg" data-key="music">
+            <button type="button" data-val="on">On</button>
+            <button type="button" data-val="off">Off</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
   <div id="endOverlay" class="overlay hidden">
     <div class="panel endPanel">
       <div class="endHeroCard">
@@ -126,15 +182,33 @@
       </div>
     </div>
   </div>
+
+  <div id="energyOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="energyTitle">
+    <div class="panel">
+      <img src="shop/energy_empty.jpg?v=1" alt="" draggable="false" style="width:88px;height:88px;object-fit:cover;border-radius:16px;margin:0 auto 8px;display:block;">
+      <h1 id="energyTitle">OUT OF ENERGY</h1>
+      <p class="sub">You need 1 energy to start a match. Return to the hub to refill with gems or wait for the daily reset.</p>
+      <button id="btnEnergyHub" class="bigBtn" type="button">BACK TO HUB</button>
+    </div>
+  </div>
 </div>
+<script src="firebase-bridge.js?v=5"></script>
 <script src="vendor/supabase.js?v=1"></script>
 <script src="supabase-config.js?v=1"></script>
-<script src="shared.js?v=7"></script>
-<script src="supabase-sync.js?v=3"></script>
+<script src="shared.js?v=22"></script>
+<script>
+  if (!window.ArcaneShared || window.ArcaneShared.HOOPS_ENABLED !== true) {
+    window.location.replace('index.html');
+  }
+</script>
+<script src="abrak-ads.js?v=26"></script>
+<script src="abrak-ads-host.js?v=28"></script>
+<script src="supabase-sync.js?v=7"></script>
 <script>
   (window.ArcaneSupabase ? ArcaneSupabase.ready() : Promise.resolve()).finally(function () {
+    if (!window.ArcaneShared || window.ArcaneShared.HOOPS_ENABLED !== true) return;
     var s = document.createElement('script');
-    s.src = 'basketball.js?v=7';
+    s.src = 'basketball.js?v=14';
     document.body.appendChild(s);
   });
 </script>

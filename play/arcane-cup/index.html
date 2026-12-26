@@ -9,9 +9,345 @@
 <title>Arcane Cup — Fantasy Football</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=78">
+  <link id="abrak-ads-css" rel="stylesheet" href="abrak-ads.css?v=25">
+  <script defer src="menu-clock.js?v=1"></script>
 </head>
-<body>
+<body class="hoopsOff kitsOff crownOff">
+
+<div id="abrakSplash" role="img" aria-label="Abrak Studio presents" style="position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#3A2A6A 0%,#17172F 100%);transition:opacity 420ms cubic-bezier(0,0,0.2,1);cursor:pointer;user-select:none;-webkit-user-select:none;">
+  <div id="abrakSplashInner" style="display:flex;flex-direction:column;align-items:center;opacity:0;transform:scale(0.94);transition:opacity 650ms cubic-bezier(0,0,0.2,1),transform 650ms cubic-bezier(0,0,0.2,1);">
+    <img src="icons/abrak-studio.png" alt="" draggable="false" style="width:min(300px,56vh,62vw);height:min(300px,56vh,62vw);object-fit:contain;pointer-events:none;">
+    <div style="margin-top:8px;color:#B7A2E8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:20px;font-weight:600;letter-spacing:2px;">presents</div>
+  </div>
+</div>
+
+
+<div id="titleScreen" role="button" tabindex="0" aria-label="Arcane Cup — Tap to start">
+  <div class="titleBg"></div>
+  <div class="titleRays"></div>
+  <div class="titleShockwave"></div>
+  <div class="titleFlash"></div>
+  <div class="titleEmbers" id="titleEmbers"></div>
+
+  <div class="titleLogoWrap">
+    <img class="titleLogoImg" src="icons/arcane_cup_logo.png" alt="Arcane Cup" draggable="false">
+  </div>
+
+  <div class="titleTapPrompt">Tap to start</div>
+  <button id="btnMoreGames" class="titleMoreGamesBtn" type="button" aria-label="More">
+    <span class="tmgOrb"><img src="icons/more.jpg" alt="" draggable="false"></span>
+    <span class="tmgLbl">More</span>
+  </button>
+</div>
+
+
+<div id="moreGamesOverlay" class="mgOverlay hidden" role="dialog" aria-modal="true" aria-label="More from Abrak Studio">
+  <div class="mgPanel">
+    <div class="mgHeader">
+      <div class="mgTitleWrap">
+        <span class="mgTitleIcon"><img src="icons/abrak-studio.png" alt="Abrak Studio" draggable="false"></span>
+        <div>
+          <h2>MORE FROM ABRAK STUDIO</h2>
+          <p class="mgSub">Published adventures from our realm</p>
+        </div>
+      </div>
+      <button id="btnMoreGamesClose" class="mgCloseBtn" type="button" aria-label="Close">✕</button>
+    </div>
+    <div id="mgGrid" class="mgGrid"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var splash = document.getElementById('abrakSplash');
+  var splashInner = document.getElementById('abrakSplashInner');
+  var title = document.getElementById('titleScreen');
+  var embers = document.getElementById('titleEmbers');
+  var btnMore = document.getElementById('btnMoreGames');
+  var mgOverlay = document.getElementById('moreGamesOverlay');
+  var mgClose = document.getElementById('btnMoreGamesClose');
+  var mgGrid = document.getElementById('mgGrid');
+
+  // Published apps under Abrak Studio (excluding under-development apps & Arcane Cup itself)
+  var LOCAL_ICONS = {
+    'mytasks': 'portfolio/mytasks.png',
+    'tiggylucky': 'portfolio/tiggylucky.png',
+    'winterhollow': 'portfolio/winterhollow.png',
+    'torch': 'portfolio/torch.png',
+    'riddle-diary': 'portfolio/riddle-diary.png',
+    'aura-daily': 'portfolio/aura-daily.png'
+  };
+  var STORE_ICONS = {
+    'Google Play': 'portfolio/google-play.svg',
+    'Cafe Bazaar': 'portfolio/cafe-bazaar.svg'
+  };
+  var FALLBACK_APPS = [
+    {
+      slug: 'mytasks',
+      name: 'MyTasks',
+      card_blurb: 'A friendly, focused task manager.',
+      icon_path: 'portfolio/mytasks.png',
+      links: [
+        { label: 'Google Play', url: 'https://play.google.com/store/apps/details?id=com.mydaytasks.app', kind: 'store' },
+        { label: 'Cafe Bazaar', url: 'https://cafebazaar.ir/app/ir.sadjadtalakoob.my_tasks', kind: 'store' }
+      ]
+    },
+    {
+      slug: 'tiggylucky',
+      name: 'TiggyLucky',
+      card_blurb: 'A one-tap runner with a tiger and a turtle.',
+      icon_path: 'portfolio/tiggylucky.png',
+      links: [
+        { label: 'Google Play', url: 'https://play.google.com/store/apps/details?id=com.tiggylucky.app', kind: 'store' },
+        { label: 'Cafe Bazaar', url: 'https://cafebazaar.ir/app/com.tiggylucky.app', kind: 'store' }
+      ]
+    },
+    {
+      slug: 'winterhollow',
+      name: 'Winterhollow',
+      card_blurb: 'Solve ice puzzles. Save the world.',
+      icon_path: 'portfolio/winterhollow.png',
+      links: [
+        { label: 'Cafe Bazaar', url: 'https://cafebazaar.ir/app/com.winterhollow.game', kind: 'store' }
+      ]
+    },
+    {
+      slug: 'torch',
+      name: 'Torch of Knowledge',
+      card_blurb: 'Learn English, easily.',
+      icon_path: 'portfolio/torch.png',
+      links: [
+        { label: 'Google Play', url: 'https://play.google.com/store/apps/details?id=ir.torchofknowledge.app', kind: 'store' }
+      ]
+    },
+    {
+      slug: 'riddle-diary',
+      name: 'Riddle Diary',
+      card_blurb: 'Write in ink. The diary answers back.',
+      icon_path: 'portfolio/riddle-diary.png',
+      links: [
+        { label: 'Google Play', url: 'https://play.google.com/store/apps/details?id=com.riddles.diary.riddles_diary', kind: 'store' }
+      ]
+    },
+    {
+      slug: 'aura-daily',
+      name: 'Aura Daily',
+      card_blurb: 'Prayer, positive energy and mindful movement.',
+      icon_path: 'portfolio/aura-daily.png',
+      links: [
+        { label: 'Google Play', url: 'https://play.google.com/store/apps/details?id=app.aura.daily', kind: 'store' }
+      ]
+    }
+  ];
+
+  var PORTFOLIO_SUPA_URL = 'https://gykhszwhtimewlwojgzx.supabase.co';
+  var PORTFOLIO_SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd5a2hzendodGltZXdsd29qZ3p4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODkzNzAsImV4cCI6MjExMTI2NTM3MH0.ARE6njcKs28ITHg8DpXhsT6yn9HwrinFOXCRWSG_-cg';
+  var portfolioFetched = false;
+
+  function resolveIcon(app) {
+    if (LOCAL_ICONS[app.slug]) return LOCAL_ICONS[app.slug];
+    var p = app.icon_path || '';
+    if (!p) return 'icons/play.jpg';
+    if (/^https?:\/\//i.test(p) || p.indexOf('portfolio/') === 0) return p;
+    if (p.charAt(0) === '/') return 'https://abrak-studio.netlify.app' + p;
+    return PORTFOLIO_SUPA_URL + '/storage/v1/object/public/portfolio/' + p;
+  }
+
+  function renderMoreGames(apps) {
+    if (!mgGrid) return;
+    mgGrid.innerHTML = '';
+    apps.forEach(function (app) {
+      if (!app || app.slug === 'arcane-cup') return;
+      if (app.status && app.status !== 'published') return;
+      var links = Array.isArray(app.links) ? app.links.filter(function (l) {
+        return l && l.url && /^https?:\/\//i.test(l.url) && l.kind !== 'web' && !/browser/i.test(l.label || '');
+      }) : [];
+      if (!links.length) return;
+
+      var card = document.createElement('div');
+      card.className = 'mgCard';
+
+      var top = document.createElement('div');
+      top.className = 'mgCardTop';
+
+      var ico = document.createElement('img');
+      ico.className = 'mgIcon';
+      ico.src = resolveIcon(app);
+      ico.alt = app.name || '';
+      ico.draggable = false;
+      top.appendChild(ico);
+
+      var info = document.createElement('div');
+      info.className = 'mgInfo';
+      var h3 = document.createElement('h3');
+      h3.textContent = app.name || '';
+      info.appendChild(h3);
+      if (app.card_blurb) {
+        var p = document.createElement('p');
+        p.textContent = app.card_blurb;
+        info.appendChild(p);
+      }
+      top.appendChild(info);
+      card.appendChild(top);
+
+      var btns = document.createElement('div');
+      btns.className = 'mgLinks';
+      links.forEach(function (l, idx) {
+        var a = document.createElement('a');
+        a.className = 'mgLinkBtn' + (idx === 0 ? ' primary' : '');
+        a.href = l.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        if (STORE_ICONS[l.label]) {
+          var sIco = document.createElement('img');
+          sIco.className = 'mgStoreIco';
+          sIco.src = STORE_ICONS[l.label];
+          sIco.alt = '';
+          a.appendChild(sIco);
+        }
+        var sp = document.createElement('span');
+        sp.textContent = l.label || 'Open';
+        a.appendChild(sp);
+        btns.appendChild(a);
+      });
+      card.appendChild(btns);
+      mgGrid.appendChild(card);
+    });
+  }
+
+  function refreshMoreGamesRemote() {
+    if (portfolioFetched || typeof fetch !== 'function') return;
+    portfolioFetched = true;
+    fetch(PORTFOLIO_SUPA_URL + '/rest/v1/portfolio_apps?select=slug,name,card_blurb,icon_path,status,links,sort_order&status=eq.published&order=sort_order.asc', {
+      headers: { apikey: PORTFOLIO_SUPA_KEY, Authorization: 'Bearer ' + PORTFOLIO_SUPA_KEY }
+    }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (rows) {
+      if (Array.isArray(rows) && rows.length) renderMoreGames(rows);
+    }).catch(function () {});
+  }
+
+  function openMoreGames(e) {
+    if (e) { e.stopPropagation(); e.preventDefault(); }
+    if (!mgOverlay) return;
+    if (!mgGrid.children.length) renderMoreGames(FALLBACK_APPS);
+    mgOverlay.classList.remove('hidden');
+    refreshMoreGamesRemote();
+  }
+  function closeMoreGames(e) {
+    if (e) { e.stopPropagation(); e.preventDefault(); }
+    if (mgOverlay) mgOverlay.classList.add('hidden');
+  }
+  window.__closeMoreGames = closeMoreGames;
+
+  if (btnMore) {
+    btnMore.addEventListener('pointerdown', function (e) { e.stopPropagation(); }, { passive: false });
+    btnMore.addEventListener('click', openMoreGames);
+  }
+  if (mgClose) mgClose.addEventListener('click', closeMoreGames);
+  if (mgOverlay) {
+    mgOverlay.addEventListener('click', function (e) {
+      if (e.target === mgOverlay) closeMoreGames(e);
+    });
+  }
+
+  try {
+    if (sessionStorage.getItem('arcaneCup.splashShown')) {
+      if (splash) splash.remove();
+      if (title) title.remove();
+      return;
+    }
+    sessionStorage.setItem('arcaneCup.splashShown', '1');
+  } catch (_) {}
+
+  // Populate subtle floating arcane embers for the Title Screen
+  if (embers) {
+    for (var i = 0; i < 18; i++) {
+      var dot = document.createElement('span');
+      dot.className = 'titleEmber' + (i % 3 === 0 ? ' cyan' : '');
+      var sz = (4 + (i % 5) * 1.8).toFixed(1);
+      dot.style.width = sz + 'px';
+      dot.style.height = sz + 'px';
+      dot.style.left = ((i * 37 + 11) % 96) + '%';
+      dot.style.setProperty('--dur', (3.8 + (i % 5) * 0.9) + 's');
+      dot.style.setProperty('--delay', (-((i * 0.65) % 4.5)).toFixed(2) + 's');
+      dot.style.setProperty('--drift', ((i % 2 === 0 ? 1 : -1) * (16 + (i % 4) * 14)) + 'px');
+      embers.appendChild(dot);
+    }
+  }
+
+  var titleStarted = false;
+  var titleReady = false;
+  var titleDone = false;
+  function showTitleScreen() {
+    if (titleStarted || !title) return;
+    titleStarted = true;
+    title.classList.add('visible');
+    setTimeout(function () { titleReady = true; }, 380);
+    setTimeout(function () {
+      if (titleDone) return;
+      title.classList.add('logo-in');
+      setTimeout(function () {
+        if (!titleDone) title.classList.add('shake');
+      }, 280);
+    }, 180);
+    setTimeout(function () {
+      if (!titleDone) title.classList.add('prompt-in');
+    }, 820);
+  }
+
+  function dismissTitle() {
+    if (titleDone || !titleStarted || !titleReady) return;
+    titleDone = true;
+    var menu = document.getElementById('menuOverlay');
+    if (menu) menu.classList.add('hub-enter');
+    title.classList.add('leaving');
+    setTimeout(function () {
+      if (title && title.parentNode) title.remove();
+    }, 420);
+  }
+
+  if (title) {
+    title.addEventListener('pointerdown', dismissTitle, { passive: true });
+    title.addEventListener('click', dismissTitle);
+    title.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') dismissTitle();
+    });
+  }
+
+  if (!splash) {
+    showTitleScreen();
+    return;
+  }
+
+  var splashLeaving = false;
+  var holdTimer = null;
+  function leaveSplash() {
+    if (splashLeaving) return;
+    splashLeaving = true;
+    if (holdTimer) clearTimeout(holdTimer);
+    showTitleScreen();
+    splash.style.opacity = '0';
+    splash.style.pointerEvents = 'none';
+    setTimeout(function () {
+      if (splash && splash.parentNode) splash.remove();
+    }, 440);
+  }
+
+  splash.addEventListener('pointerdown', leaveSplash, { passive: true });
+  splash.addEventListener('click', leaveSplash);
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      if (splashInner) {
+        splashInner.style.opacity = '1';
+        splashInner.style.transform = 'scale(1)';
+      }
+    });
+  });
+  holdTimer = setTimeout(leaveSplash, 1600);
+})();
+</script>
 <div id="game">
   <canvas id="cv"></canvas>
 
@@ -49,12 +385,46 @@
   <div id="buffBar" class="buffBar hidden"></div>
 
   
+  <div id="kickoffCountdown" class="kickoffCountdown hidden" aria-live="assertive" aria-atomic="true">
+    <div class="kcLabel" id="kcLabel">MATCH STARTS IN</div>
+    <div class="kcMedallion" id="kcMedallion">
+      <div class="kcRing"></div>
+      <div class="kcPulse"></div>
+      <div class="kcNum" id="kcNum">3</div>
+    </div>
+  </div>
+
+  
+  <div id="ftueBackdrop" class="ftueBackdrop hidden" aria-hidden="true"></div>
+  <div id="ftueBar" class="ftueBar hidden" role="status" aria-live="polite">
+    <div class="ftueHead">
+      <span class="ftueBadge">TRAINING</span>
+      <div class="ftueDots" id="ftueDots"><i></i><i></i><i></i><i></i><i></i></div>
+      <button id="btnFtueSkip" class="ftueSkipBtn" type="button">SKIP</button>
+    </div>
+    <div class="ftueTitle" id="ftueTitle">MOVE</div>
+    <div class="ftueMsg" id="ftueMsg">Drag the stick to sprint into the glowing ring!</div>
+  </div>
+
+  
   <div id="controls">
     <div id="joyGhost" aria-hidden="true"></div>
     <div id="joyBase"><div id="joyKnob"></div></div>
+    <button id="btnMatchSettings" class="chipBtn chipBtnLeft" aria-label="Settings">⚙</button>
     <button id="btnPause" class="chipBtn" aria-label="Pause">❚❚</button>
     <button id="btnSwitch" class="ui-btn round" aria-label="Switch player">
-      <span>⇄</span>
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="23" cy="5.5" r="2.6"/>
+          <path d="M17.6 11.2 20.2 9.8q2.8 1.4 5.6 0l2.6 1.4-1.1 2.8-1.7-.6V16.6h-5.2v-3.2l-1.7.6Z"/>
+          <circle cx="9" cy="18.2" r="2.6"/>
+          <path d="M3.6 23.9 6.2 22.5q2.8 1.4 5.6 0l2.6 1.4-1.1 2.8-1.7-.6V29.3H6.4v-3.2l-1.7.6Z"/>
+          <path d="M13.6 4.4C9.2 4.8 7 7.6 7 11.8"/>
+          <path d="M4.6 9.8 7 12.6 9.4 9.8"/>
+          <path d="M18.4 27.8C22.8 27.4 25 24.6 25 20.4"/>
+          <path d="M22.6 22.4 25 19.6 27.4 22.4"/>
+        </g>
+      </svg>
     </button>
     <button id="btnPass" class="ui-btn round" aria-label="Pass ball">
       <span>PASS</span>
@@ -83,6 +453,7 @@
 
   
   <div id="menuOverlay" class="overlay menu mapHub">
+    <canvas id="menuAmbientCanvas" class="menuAmbientCanvas" aria-hidden="true"></canvas>
     <div class="menuWrap">
       <div class="mapTopBar">
         <div class="mapBrand">
@@ -94,19 +465,10 @@
         </div>
 
         
-        <div class="matchupPreview" id="menuPreview">
-          <div class="mpSide left">
-            <div class="mpBadge" id="mpHomeBadge"></div>
-            <span class="mpName" id="mpHomeName">Wizards</span>
-          </div>
-          <div class="mpCenter">
-            <span class="mpVs">VS</span>
-            <span class="mpStage" id="mpStageName">Emerald Pitch</span>
-          </div>
-          <div class="mpSide right">
-            <span class="mpName" id="mpAwayName">Necromancers</span>
-            <div class="mpBadge" id="mpAwayBadge"></div>
-          </div>
+        <div class="hubWallet" id="hubWallet">
+          <button type="button" class="walletPill rank" id="hubRankPill">🏆 Online Rank</button>
+          <button type="button" class="walletPill energy" id="hubEnergyPill"><img class="walletIco" src="icons/energy_icon.jpg?v=1" alt=""><span id="hubEnergyVal">4/4</span></button>
+          <button type="button" class="walletPill gold" id="hubGoldPill">🪙 150</button>
         </div>
 
         
@@ -115,11 +477,11 @@
 
       <div class="mapBottomDock">
         <div class="menuBtns mapDockBtns">
-          <button id="btnCup" class="mapDockBtn cup" type="button"><span class="dockOrb">🏆</span><span class="dockLbl">ARCANE CUP</span></button>
-          <button id="btnQuickPlay" class="mapDockBtn" type="button"><span class="dockOrb">⚡</span><span class="dockLbl">QUICK PLAY</span></button>
-          <button id="btnPlay" class="mapDockBtn primary" type="button"><span class="dockOrb">⚽</span><span class="dockLbl">PLAY MATCH</span></button>
-          <button id="btnSettings" class="mapDockBtn" type="button"><span class="dockOrb">⚙</span><span class="dockLbl">SETTINGS</span></button>
-          <button id="btnHow" class="mapDockBtn" type="button"><span class="dockOrb">📖</span><span class="dockLbl">GUIDE</span></button>
+          <button id="btnHow" class="mapDockBtn" type="button"><span class="dockOrb"><img class="dockIconImg" src="icons/guide.jpg" alt="Guide" draggable="false"></span><span class="dockLbl">GUIDE</span></button>
+          <button id="btnCup" class="mapDockBtn cup" type="button"><span class="dockOrb"><img class="dockIconImg" src="icons/cup.jpg" alt="Arcane Cup" draggable="false"></span><span class="dockLbl">ARCANE CUP</span></button>
+          <button id="btnPlay" class="mapDockBtn primary" type="button"><span class="dockOrb"><img class="dockIconImg" src="icons/play.jpg" alt="Play Match" draggable="false"></span><span class="dockLbl">PLAY MATCH</span></button>
+          <button id="btnSettings" class="mapDockBtn" type="button"><span class="dockOrb"><img class="dockIconImg" src="icons/settings.jpg" alt="Settings" draggable="false"></span><span class="dockLbl">SETTINGS</span></button>
+          <button id="btnShop" class="mapDockBtn shop" type="button"><span class="dockOrb"><img class="dockIconImg" src="icons/shop.jpg" alt="Shop" draggable="false"></span><span class="dockLbl">SHOP</span></button>
         </div>
         <p class="hint" id="menuHint">2 min · Normal</p>
       </div>
@@ -218,16 +580,18 @@
           </div>
         </div>
 
-        <div class="setupSection" id="matchViewSection">
+        <div class="setupSection" id="difficultySection">
           <div class="secHead">
-            <span>MATCH VIEW</span>
-            <span class="secMeta" id="matchViewMeta">Portrait</span>
+            <span>DIFFICULTY</span>
+            <span class="secMeta" id="difficultyMeta">Normal</span>
           </div>
-          <div class="goalGrid twoCol" id="matchViewGrid">
-            <button type="button" class="goalChip" data-matchview="portrait"><strong>Portrait</strong><span>Vertical</span></button>
-            <button type="button" class="goalChip" data-matchview="horizontal"><strong>Horizontal</strong><span>Landscape</span></button>
+          <div class="goalGrid" id="difficultyGrid">
+            <button type="button" class="goalChip" data-diff="easy"><strong>Easy</strong><span>Relaxed</span></button>
+            <button type="button" class="goalChip" data-diff="normal"><strong>Normal</strong><span>Balanced</span></button>
+            <button type="button" class="goalChip" data-diff="hard"><strong>Hard</strong><span>Ruthless</span></button>
           </div>
         </div>
+
         </div>
       </div>
 
@@ -241,6 +605,7 @@
             <span class="secMeta" id="homeTeamPerk">Arcane Nova</span>
           </div>
           <div class="cardGrid" id="homeTeamGrid"></div>
+          <div class="clubKitStrip" id="setupClubKitRow" role="group" aria-label="Football club kits"></div>
         </div>
       </div>
 
@@ -293,7 +658,8 @@
           <img class="howHeroImg" src="guide_hero.jpg" alt="Arcane Cup Arena Guide" draggable="false">
           <h2 class="panelTitle">HOW TO PLAY</h2>
         </div>
-        <button id="btnHowBack" class="bigBtn" type="button">GOT IT</button>
+        <button id="btnHowTutorial" class="bigBtn primaryShine" type="button">▶ PLAY TUTORIAL</button>
+        <button id="btnHowBack" class="bigBtn ghost" type="button">GOT IT</button>
       </div>
       <div class="howInfoCol">
         <div class="how">
@@ -312,7 +678,11 @@
   
   <div id="settingsOverlay" class="overlay hidden">
     <div class="panel settings">
-      <h2 class="panelTitle">SETTINGS</h2>
+      <div class="setHeader">
+        <button id="btnSettingsBack" class="setBackBtn" type="button">← BACK</button>
+        <h2 class="panelTitle">SETTINGS</h2>
+        <button id="btnSettingsInfo" class="setDoneBtn" type="button">INFO</button>
+      </div>
       <div class="setRows">
         <div class="setRow">
           <span class="setLabel">Sound</span>
@@ -327,32 +697,302 @@
           <div class="seg" data-key="vibrate"><button type="button" data-val="on">On</button><button type="button" data-val="off">Off</button></div>
         </div>
         <div class="setRow">
-          <span class="setLabel">Difficulty</span>
-          <div class="seg" data-key="difficulty"><button type="button" data-val="easy">Easy</button><button type="button" data-val="normal">Normal</button><button type="button" data-val="hard">Hard</button></div>
-        </div>
-        <div class="setRow">
-          <span class="setLabel">Match length</span>
-          <div class="seg" data-key="minutes"><button type="button" data-val="1">1 min</button><button type="button" data-val="2">2 min</button><button type="button" data-val="3">3 min</button></div>
-        </div>
-        <div class="setRow">
           <span class="setLabel">Stick side</span>
           <div class="seg" data-key="stickSide"><button type="button" data-val="left">Left</button><button type="button" data-val="right">Right</button></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Joystick mode</span>
+          <div class="seg" data-key="floatingJoy"><button type="button" data-val="off">Fixed</button><button type="button" data-val="on">Floating</button></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Drag-to-aim</span>
+          <div class="seg" data-key="dragAim"><button type="button" data-val="on">On</button><button type="button" data-val="off">Off</button></div>
+        </div>
+        <div class="setRow">
+          <span class="setLabel">Announcer</span>
+          <div class="seg" data-key="announcer"><button type="button" data-val="on">On</button><button type="button" data-val="off">Off</button></div>
         </div>
         <div class="setRow">
           <span class="setLabel">Controller size</span>
           <div class="seg" data-key="ctrlSize"><button type="button" data-val="small">Small</button><button type="button" data-val="medium">Medium</button><button type="button" data-val="large">Large</button></div>
         </div>
-        <div class="setRow">
-          <span class="setLabel">Ball skin <small id="ballUnlockHint" class="unlockHint"></small></span>
-          <div class="seg" data-key="ballSkin"><button type="button" data-val="classic">Classic</button><button type="button" data-val="golden" id="btnGoldenBall">Golden</button></div>
-        </div>
-        <div class="setRow">
-          <span class="setLabel">Crown badge <small id="crownUnlockHint" class="unlockHint"></small></span>
-          <div class="seg" data-key="crownBadge"><button type="button" data-val="off">Off</button><button type="button" data-val="on" id="btnCrownBadge">Crown</button></div>
-        </div>
       </div>
       <p class="hint" id="settingsNote">Changes apply at once and are saved on this device.</p>
-      <button id="btnSettingsDone" class="bigBtn" type="button">DONE</button>
+    </div>
+  </div>
+
+  
+  <div id="infoOverlay" class="overlay hidden">
+    <div class="panel settings infoPanel">
+      <div class="setHeader">
+        <button id="btnInfoBack" class="setBackBtn" type="button">← BACK</button>
+        <h2 class="panelTitle">INFO</h2>
+        <span class="infoHeaderSpacer" aria-hidden="true"></span>
+      </div>
+      <div class="infoBody">
+        <img class="infoMascot" src="icons/abrak-studio.png" alt="Abrak Studio mascot" draggable="false">
+        <h3 class="infoGameTitle">ARCANE CUP</h3>
+        <p class="infoCopy">© 2026 Abrak Studio. All rights reserved.</p>
+        <p class="infoCopy">Abrak, the Abrak Studio mascot, the Abrak Studio name, and logo are trademarks and copyrighted works of Abrak Studio.</p>
+        <p class="infoCopy">Arcane Cup and its original contents — including characters, arenas, user interface, artwork, music, sound effects, and announcer audio — are owned by Abrak Studio and protected by copyright.</p>
+        <p class="infoCopy">Unauthorized copying, distribution, or modification of the game or its contents is prohibited.</p>
+        <p class="infoVersion" id="infoVersion">Version 1.0.20</p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="shopOverlay" class="overlay hidden">
+    <div class="shopShell">
+      <div class="shopTopBar">
+        <button id="btnShopBack" class="shopBackWood" type="button" aria-label="Back">‹</button>
+        <div class="shopToast hidden" id="shopToast"></div>
+        <div class="shopGemsPill"><span class="gemIco">💎</span><span id="shopGemsVal">1200</span></div>
+      </div>
+
+      <div class="shopTrack">
+        
+        <section class="shopOfferBoard">
+          <div class="shopBlueRibbon">OFFER</div>
+          <div class="shopOfferInner">
+            <div class="shopOfferHead">
+              <span>Buy this offer!</span>
+              <span class="shopOffTag">50%<br>OFF!</span>
+            </div>
+            <div class="shopOfferItems">
+              <div class="offerMini">
+                <img src="shop/golden_ball.jpg?v=2" alt="Golden Ball" draggable="false">
+                <small>GOLDEN BALL</small>
+              </div>
+              <span class="offerPlus">+</span>
+              <div class="offerMini">
+                <img src="shop/eclipse_ball.jpg?v=1" alt="Eclipse Orb" draggable="false">
+                <small>ECLIPSE ORB</small>
+              </div>
+              <span class="offerPlus">+</span>
+              <div class="offerMini gemsMini">
+                <img src="shop/gems_pack.jpg" alt="2200 Gems" draggable="false">
+                <span class="miniGemBadge">💎 2200</span>
+                <small>GEMS</small>
+              </div>
+            </div>
+            <button id="btnBuyBundle" class="shopOfferBuyBtn" type="button">$2.99</button>
+          </div>
+          <div class="shopOfferFooter" id="shopOfferTimer">OFFER ENDS IN: 11h 59m</div>
+        </section>
+
+        <section class="shopAbrakBoard">
+          <div class="shopIronHeader">ABRAK STUDIO</div>
+          <div id="abrakAdShop" class="abrakAdSlot"></div>
+          <button id="btnShopAbrakReward" class="bigBtn ghost" type="button">SEE ABRAK APP · 80 GEMS</button>
+        </section>
+
+        
+        <section class="shopGemBoard">
+          <div class="shopIronHeader">GEM PACKS</div>
+          <div class="gemPackGrid">
+            <button class="gemPackCard" type="button" data-gempack="1200">
+              <span class="gpAmt">1200</span>
+              <img class="gpImg" src="shop/gems_pack.jpg" alt="1200 Gems" draggable="false">
+              <span class="gpPrice">$0.99</span>
+            </button>
+            <button class="gemPackCard" type="button" data-gempack="2200">
+              <span class="gpAmt">2200</span>
+              <img class="gpImg" src="shop/gems_pack.jpg" alt="2200 Gems" draggable="false">
+              <span class="gpPrice">$1.99</span>
+            </button>
+            <button class="gemPackCard" type="button" data-gempack="5000">
+              <span class="gpAmt">5000</span>
+              <img class="gpImg" src="shop/gems_pack.jpg" alt="5000 Gems" draggable="false">
+              <span class="gpPrice">$4.99</span>
+            </button>
+            <button class="gemPackCard" type="button" data-gempack="11000">
+              <span class="gpAmt">11000</span>
+              <img class="gpImg" src="shop/gems_pack.jpg" alt="11000 Gems" draggable="false">
+              <span class="gpRibbon">MOST POPULAR</span>
+              <span class="gpPrice">$9.99</span>
+            </button>
+            <button class="gemPackCard" type="button" data-gempack="30000">
+              <span class="gpAmt">30000</span>
+              <img class="gpImg" src="shop/gems_pack.jpg" alt="30000 Gems" draggable="false">
+              <span class="gpPrice">$19.99</span>
+            </button>
+            <button class="gemPackCard" type="button" data-gempack="70000">
+              <span class="gpAmt">70000</span>
+              <img class="gpImg" src="shop/gems_pack.jpg" alt="70000 Gems" draggable="false">
+              <span class="gpRibbon best">BEST VALUE</span>
+              <span class="gpPrice">$49.99</span>
+            </button>
+          </div>
+        </section>
+
+        
+        <section class="shopEnergyBoard">
+          <div class="shopIronHeader">MATCH ENERGY</div>
+          <p class="shopEnergyHint">Each real match uses 1 energy. Tutorial is free. Daily refill restores up to 4.</p>
+          <div class="energyPackGrid">
+            <button class="energyPackCard" type="button" data-energypack="1">
+              <img class="epImg" src="shop/energy_pack_1.jpg?v=1" alt="+1 match energy" draggable="false">
+              <span class="epAmt">+1</span>
+              <span class="epPrice"><span class="gemIco">💎</span> 80</span>
+            </button>
+            <button class="energyPackCard" type="button" data-energypack="2">
+              <img class="epImg" src="shop/energy_pack_2.jpg?v=1" alt="+2 match energy" draggable="false">
+              <span class="epAmt">+2</span>
+              <span class="epPrice"><span class="gemIco">💎</span> 150</span>
+            </button>
+            <button class="energyPackCard" type="button" data-energypack="4">
+              <img class="epImg" src="shop/energy_pack_4.jpg?v=1" alt="+4 match energy" draggable="false">
+              <span class="epAmt">+4</span>
+              <span class="epPrice"><span class="gemIco">💎</span> 280</span>
+            </button>
+            <button class="energyPackCard" type="button" data-energypack="8">
+              <img class="epImg" src="shop/energy_pack_8.jpg?v=1" alt="+8 match energy" draggable="false">
+              <span class="epAmt">+8</span>
+              <span class="epPrice"><span class="gemIco">💎</span> 500</span>
+            </button>
+            <button class="energyPackCard" type="button" data-energypack="12">
+              <img class="epImg" src="shop/energy_pack_12.jpg?v=1" alt="+12 match energy" draggable="false">
+              <span class="epAmt">+12</span>
+              <span class="epPrice"><span class="gemIco">💎</span> 720</span>
+            </button>
+          </div>
+        </section>
+
+        
+        <section class="shopItemCard" data-shopitem="goldenBall">
+          <div class="shopIronHeader">GOLDEN BALL</div>
+          <div class="shopItemArtWrap">
+            <img src="shop/golden_ball.jpg?v=2" alt="Golden Ball Skin" draggable="false">
+            <span class="shopItemBadge" id="shopBadgeBall">NEW</span>
+          </div>
+          <button id="btnBuyGoldenBall" class="shopItemBuyBtn" type="button"><span class="gemIco">💎</span> 400</button>
+        </section>
+
+        <section class="shopItemCard" data-shopitem="eclipseBall">
+          <div class="shopIronHeader">ECLIPSE ORB</div>
+          <div class="shopItemArtWrap">
+            <img src="shop/eclipse_ball.jpg?v=1" alt="Eclipse Orb Skin" draggable="false">
+            <span class="shopItemBadge" id="shopBadgeEclipse">EPIC</span>
+          </div>
+          <button id="btnBuyEclipseBall" class="shopItemBuyBtn" type="button"><span class="gemIco">💎</span> 650</button>
+        </section>
+
+        <section class="shopItemCard" data-shopitem="crownBadge">
+          <div class="shopIronHeader">CROWN BADGE</div>
+          <div class="shopItemArtWrap">
+            <img src="shop/crown_badge.jpg?v=2" alt="Champion Crown Badge" draggable="false">
+            <span class="shopItemBadge" id="shopBadgeCrown">VIP</span>
+          </div>
+          <button id="btnBuyCrownBadge" class="shopItemBuyBtn" type="button"><span class="gemIco">💎</span> 750</button>
+        </section>
+
+        <section class="shopItemCard" data-shopitem="clubKits">
+          <div class="shopIronHeader">CLUB KITS</div>
+          <div class="shopItemArtWrap" id="shopClubKitArt">
+            <img src="shop/club_jerseys.jpg" alt="Seven Arcane Cup characters wearing the seven club kits" draggable="false">
+            <span class="shopItemBadge" id="shopBadgeKits">7 KITS</span>
+          </div>
+          <button id="btnBuyClubKits" class="shopItemBuyBtn" type="button"><span class="gemIco">💎</span> 950</button>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="clubKitModal" class="clubKitModal" aria-labelledby="clubKitTitle">
+    <div class="clubKitModalHeader">
+      <h2 id="clubKitTitle">CHOOSE YOUR CLUB KIT</h2>
+      <form method="dialog"><button class="clubKitOption" type="submit" autofocus>Close</button></form>
+    </div>
+    <p>Pick a shirt for your football team, or keep its original look.</p>
+    <div id="shopClubKitOptions" class="clubKitOptions" role="group" aria-label="Football club kits"></div>
+  </dialog>
+
+  
+  <div id="armoryOverlay" class="overlay hidden">
+    <div class="panel metaPanel armoryPanel">
+      <div class="metaHero">
+        <img class="metaHeroImg" src="ui/shop_banner.jpg" alt="Arcane Armory" draggable="false">
+        <button id="btnArmoryBack" class="metaBackBtn" type="button">← BACK</button>
+        <div class="metaHeroBar">
+          <h2 class="panelTitle">ARCANE ARMORY</h2>
+          <span class="walletPill gold" id="armoryGoldPill">🪙 150</span>
+        </div>
+      </div>
+      <div class="metaTabs" id="armoryTabs">
+        <button type="button" class="metaTab on" data-tab="balls">⚽ Ball Skins</button>
+        <button type="button" class="metaTab" data-tab="goalfx">💥 Goal FX</button>
+        <button type="button" class="metaTab" data-tab="perks">⚡ Faction Perks</button>
+      </div>
+      <div class="metaBody" id="armoryBody"></div>
+    </div>
+  </div>
+
+  
+  <div id="questsOverlay" class="overlay hidden">
+    <div class="panel metaPanel">
+      <div class="metaHero">
+        <img class="metaHeroImg" src="ui/quests_banner.jpg" alt="Quests & Trophy Road" draggable="false">
+        <button id="btnQuestsBack" class="metaBackBtn" type="button">← BACK</button>
+        <div class="metaHeroBar">
+          <h2 class="panelTitle">QUESTS &amp; TROPHIES</h2>
+          <span class="walletPill gold" id="questsGoldPill">🪙 150</span>
+        </div>
+      </div>
+      <div class="metaTabs" id="questsTabs">
+        <button type="button" class="metaTab on" data-tab="daily">📜 Daily Quests</button>
+        <button type="button" class="metaTab" data-tab="road">🏆 Trophy Road</button>
+        <button type="button" class="metaTab" data-tab="ach">⭐ Achievements</button>
+      </div>
+      <div class="metaBody" id="questsBody"></div>
+    </div>
+  </div>
+
+  
+  <div id="modesOverlay" class="overlay hidden">
+    <div class="panel metaPanel">
+      <div class="metaHero">
+        <img class="metaHeroImg" src="ui/arena_modes_banner.jpg" alt="Arena Modes" draggable="false">
+        <button id="btnModesBack" class="metaBackBtn" type="button">← BACK</button>
+        <div class="metaHeroBar">
+          <h2 class="panelTitle">ARENA MODES</h2>
+          <span class="walletPill rank" id="modesActiveMod">⚽ Standard</span>
+        </div>
+      </div>
+      <div class="metaTabs" id="modesTabs">
+        <button type="button" class="metaTab on" data-tab="exhibition">Emerald Exhibition</button>
+        <button type="button" class="metaTab" data-tab="arcade">🔥 Arcade Chaos</button>
+        <button type="button" class="metaTab" data-tab="league">🏅 League Season</button>
+        <button type="button" class="metaTab" data-tab="pvp">🌐 Online 1v1</button>
+      </div>
+      <div class="metaBody" id="modesBody"></div>
+    </div>
+  </div>
+
+  
+  <div id="leaderboardOverlay" class="overlay hidden">
+    <div class="panel metaPanel">
+      <div class="metaHero">
+        <img class="metaHeroImg" src="ui/leaderboard_banner.jpg" alt="Hall of Champions" draggable="false">
+        <button id="btnLeaderboardBack" class="metaBackBtn" type="button">← BACK</button>
+        <div class="metaHeroBar">
+          <h2 class="panelTitle">HALL OF CHAMPIONS</h2>
+          <div class="lbScopeSeg" id="lbScopeSeg">
+            <button type="button" class="on" data-scope="global">Global</button>
+            <button type="button" data-scope="weekly">Weekly</button>
+          </div>
+        </div>
+      </div>
+      <form class="lbNameRow" id="lbNameForm">
+        <input id="lbNameInput" type="text" maxlength="16" placeholder="Your Champion Name..." aria-label="Champion Name" autocomplete="nickname" required>
+        <button id="btnLbSaveName" class="miniBtn" type="submit">SAVE NAME</button>
+      </form>
+      <p class="mpNameError" id="lbNameStatus" role="status"></p>
+      <div class="metaTabs" id="lbMetricTabs">
+        <button type="button" class="metaTab on" data-metric="trophies">🏆 Online Trophies</button>
+        <button type="button" class="metaTab" data-metric="bestStreak">🔥 Ranked Win Streak</button>
+      </div>
+      <div class="metaBody" id="leaderboardBody"></div>
     </div>
   </div>
 
@@ -373,6 +1013,200 @@
         <button id="btnPauseSettings" class="bigBtn ghost" type="button">SETTINGS</button>
         <button id="btnPauseMenu" class="bigBtn ghost" type="button">MAIN MENU</button>
       </div>
+      <div id="abrakAdPause" class="abrakAdSlot"></div>
+    </div>
+  </div>
+
+  
+  <div id="mpNetBanner" class="mpNetBanner hidden"></div>
+
+  
+  <div id="playModeOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose Your Mode">
+    <div class="panel playModePanel">
+      <div class="pmTopBar">
+        <button id="btnPlayModeClose" class="pmCloseBtn" type="button">← BACK</button>
+        <div class="pmRibbonWrap">
+          <div class="pmRibbon">
+            <span class="pmRibbonBall" aria-hidden="true">⚽</span>
+            <h2 class="pmTitle">CHOOSE YOUR MODE</h2>
+          </div>
+        </div>
+        <div class="pmTopSpacer" aria-hidden="true"></div>
+      </div>
+
+      <div class="pmGrid">
+        
+        <button id="btnModeSingle" class="pmCard pmHero single" type="button">
+          <img class="pmCardArt" src="ui/mode_single.jpg" alt="Single Player" draggable="false">
+          <span class="pmCardGloss" aria-hidden="true"></span>
+          <span class="pmCardBadge gold">⚔️ VS AI</span>
+          <span class="pmCardShade" aria-hidden="true"></span>
+          <span class="pmCardText">
+            <span class="pmCardName">SINGLE PLAYER</span>
+            <span class="pmCardDesc">Pick teams, arenas &amp; rules vs AI</span>
+          </span>
+        </button>
+
+        <button id="btnModeMulti" class="pmCard pmHero multi" type="button">
+          <img class="pmCardArt" src="ui/mode_multi.jpg" alt="Multiplayer" draggable="false">
+          <span class="pmCardGloss" aria-hidden="true"></span>
+          <span class="pmCardBadge online">● ONLINE</span>
+          <span class="pmCardShade" aria-hidden="true"></span>
+          <span class="pmCardText">
+            <span class="pmCardName">MULTIPLAYER</span>
+            <span class="pmCardDesc">Quick online match or play with a friend</span>
+          </span>
+        </button>
+
+        <button id="btnModes" class="pmCard pmHero arena" type="button">
+          <img class="pmCardArt" src="ui/arena_modes_banner.jpg" alt="Arena" draggable="false">
+          <span class="pmCardGloss" aria-hidden="true"></span>
+          <span class="pmCardBadge fire">🔥 SPECIAL</span>
+          <span class="pmCardShade" aria-hidden="true"></span>
+          <span class="pmCardText">
+            <span class="pmCardName">ARENA</span>
+            <span class="pmCardDesc">Arcade twists, League &amp; chaos modes</span>
+          </span>
+        </button>
+
+        
+        <button id="btnQuests" class="pmCard pmSubCard quests" type="button">
+          <img class="pmCardArt" src="ui/quests_banner.jpg" alt="Quests" draggable="false">
+          <span class="pmCardGloss" aria-hidden="true"></span>
+          <i class="pmNotifDot hidden" id="questsDot"></i>
+          <span class="pmCardShade" aria-hidden="true"></span>
+          <span class="pmCardText">
+            <span class="pmCardName">📜 QUESTS</span>
+            <span class="pmCardDesc">Daily missions &amp; Trophy Road</span>
+          </span>
+        </button>
+
+        <button id="btnArmory" class="pmCard pmSubCard armory" type="button">
+          <img class="pmCardArt" src="ui/mode_armory.jpg" alt="Armory" draggable="false">
+          <span class="pmCardGloss" aria-hidden="true"></span>
+          <span class="pmCardShade" aria-hidden="true"></span>
+          <span class="pmCardText">
+            <span class="pmCardName">⚡ ARMORY</span>
+            <span class="pmCardDesc">Magic balls, goal FX &amp; perks</span>
+          </span>
+        </button>
+
+        <button id="btnLeaderboard" class="pmCard pmSubCard ranks" type="button">
+          <img class="pmCardArt" src="ui/leaderboard_banner.jpg" alt="Ranks" draggable="false">
+          <span class="pmCardGloss" aria-hidden="true"></span>
+          <span class="pmCardShade" aria-hidden="true"></span>
+          <span class="pmCardText">
+            <span class="pmCardName">👑 RANKS</span>
+            <span class="pmCardDesc">Leaderboards &amp; hall of fame</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mpNameOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mpNameTitle" aria-describedby="mpNameHint">
+    <form id="mpNameForm" class="panel mpNamePanel">
+      <h2 class="panelTitle" id="mpNameTitle">CHOOSE YOUR CHAMPION NAME</h2>
+      <p class="sub" id="mpNameHint">This name will appear on the online rankings. You can change it later in the Hall of Champions.</p>
+      <label for="mpNameInput">Champion name</label>
+      <input id="mpNameInput" type="text" maxlength="16" placeholder="Enter your champion name" autocomplete="nickname" enterkeyhint="done" required aria-describedby="mpNameError">
+      <p class="mpNameError" id="mpNameError" role="alert"></p>
+      <div class="mpNameActions">
+        <button id="btnMpNameBack" class="bigBtn ghost" type="button">← BACK</button>
+        <button class="bigBtn primaryShine" type="submit">SAVE &amp; CONTINUE</button>
+      </div>
+    </form>
+  </div>
+
+  
+  <div id="mpSetupOverlay" class="overlay hidden">
+    <div class="panel setupPanel mpSetupPanel">
+      <div class="mpSetupHeader">
+        <div>
+          <h2 class="panelTitle">ONLINE MULTIPLAYER</h2>
+          <p class="sub">Choose your team for online battle</p>
+        </div>
+        <div class="mpRulesPill">🏟 Random Arena · 🏆 First to 3 · 👥 3v3</div>
+      </div>
+      <div class="mpSetupBody">
+        <div class="stepShowcase mpTeamShowcase" id="mpTeamShowcase"></div>
+        <div class="mpTeamCol">
+          <div class="teamGrid" id="mpTeamGrid"></div>
+          <div class="clubKitStrip" id="mpClubKitRow" role="group" aria-label="Football club kits"></div>
+        </div>
+      </div>
+      <div class="mpSetupBar">
+        <button id="btnMpSetupBack" class="bigBtn ghost" type="button">← BACK</button>
+        <button id="btnMpFriend" class="bigBtn mpFriendBtn" type="button">🔗 PLAY WITH FRIEND</button>
+        <button id="btnMpFindMatch" class="bigBtn primaryShine" type="button">⚡ RANKED QUICK MATCH</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="mpSearchOverlay" class="overlay hidden">
+    <div class="panel mpSearchPanel">
+      <div class="mpRadarStage">
+        <div class="mpFighter left">
+          <div class="mpFighterRing"></div>
+          <div class="mpFighterPortrait" id="mpSearchHomePortrait"></div>
+          <div class="mpFighterLabel" id="mpSearchHomeName">YOUR TEAM</div>
+        </div>
+        <div class="mpRadarCore">
+          <div class="mpRadarSweep"></div>
+          <div class="mpRadarWave w1"></div>
+          <div class="mpRadarWave w2"></div>
+          <span class="mpRadarVs" id="mpSearchVsText">VS</span>
+        </div>
+        <div class="mpFighter right" id="mpSearchAwayWrap">
+          <div class="mpFighterRing rival"></div>
+          <div class="mpFighterPortrait mystery" id="mpSearchAwayPortrait">?</div>
+          <div class="mpFighterLabel" id="mpSearchAwayName">SEARCHING...</div>
+        </div>
+      </div>
+      <h2 class="panelTitle mpSearchTitle" id="mpSearchTitle">SEARCHING FOR OPPONENT</h2>
+      <p class="sub mpSearchStatus" id="mpSearchStatus">Scanning the realm for a rival...</p>
+      <div class="mpCountdown hidden" id="mpCountdown">3</div>
+      <div class="mpSearchMeta">
+        <span class="mpSearchTimer" id="mpSearchTimer">00:00</span>
+        <span class="mpSearchArenaBadge" id="mpSearchArenaBadge">🏟 Random Arena · First to 3 · 3v3</span>
+      </div>
+      <button id="btnMpSearchCancel" class="bigBtn ghost mpCancelBtn" type="button">✕ CANCEL SEARCH</button>
+    </div>
+  </div>
+
+  
+  <div id="mpRoomOverlay" class="overlay hidden">
+    <div class="panel mpRoomPanel">
+      <div class="mpRoomHead">
+        <div>
+          <h2 class="panelTitle">PLAY WITH A FRIEND</h2>
+          <p class="sub">Share your ID or enter your friend's ID to jump straight in</p>
+        </div>
+        <div class="mpRulesPill">🏟 Random Arena · First to 3 · 3v3</div>
+      </div>
+      <div class="mpRoomCols">
+        <section class="mpRoomCard hostCard">
+          <div class="mpRoomCardTag">YOUR ID</div>
+          <div class="mpCodeBox" id="mpMyRoomCode">------</div>
+          <div class="mpRoomCardBtns">
+            <button id="btnMpCopyCode" class="bigBtn primaryShine" type="button">📋 COPY ID</button>
+            <button id="btnMpShareCode" class="bigBtn ghost" type="button">📤 SHARE</button>
+          </div>
+          <div class="mpRoomWait" id="mpRoomHostStatus">
+            <span class="mpPulseDot"></span>
+            <span>This ID stays with your account. Share it with a friend.</span>
+          </div>
+        </section>
+        <section class="mpRoomCard joinCard">
+          <div class="mpRoomCardTag">JOIN A FRIEND</div>
+          <p class="mpJoinHint">Enter the ID shared by your friend:</p>
+          <input id="mpJoinCodeInput" class="mpCodeInput" type="text" maxlength="8" placeholder="ENTER ID" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+          <button id="btnMpJoinRoom" class="bigBtn primaryShine" type="button">⚡ JOIN MATCH</button>
+          <p class="mpRoomMsg hidden" id="mpRoomJoinMsg"></p>
+        </section>
+      </div>
+      <button id="btnMpRoomBack" class="bigBtn ghost pmBackBtn" type="button">← BACK TO TEAM SELECT</button>
     </div>
   </div>
 
@@ -392,30 +1226,106 @@
             <div class="scorePortrait" id="endAwayPortrait"></div>
           </div>
           <p class="sub" id="endSub">Wizards vs Necromancers</p>
+          <p class="sub endSubReward" id="endRankedResult" aria-live="polite" hidden></p>
         </div>
       </div>
       <div class="endRightCol">
+        <div class="endMvpCard hidden" id="endMvpCard"></div>
         <div class="matchStats" id="matchStats"></div>
         <div class="menuBtns">
           <button id="btnAgain" class="bigBtn primaryShine" type="button">PLAY AGAIN</button>
+          <div class="endShareActions">
+            <button id="btnBestGoal" class="bigBtn bestGoalBtn" type="button" aria-haspopup="dialog" hidden>▶ BEST GOAL</button>
+            <button id="btnShareScore" class="bigBtn shareBtn" type="button">📤 SHARE SCORE</button>
+          </div>
           <button id="btnEndSetup" class="bigBtn ghost" type="button">CHANGE TEAM / STAGE</button>
           <button id="btnEndMenu" class="bigBtn ghost" type="button">MAIN MENU</button>
         </div>
       </div>
     </div>
   </div>
+  <div id="energyOverlay" class="overlay energyOverlay hidden" role="dialog" aria-modal="true" aria-labelledby="energyTitle">
+    <div class="panel energyPanel">
+      <img class="energyCrestImg" id="energyCrestImg" src="shop/energy_empty.jpg?v=1" alt="" draggable="false">
+      <h2 class="panelTitle" id="energyTitle">OUT OF ENERGY</h2>
+      <p class="sub" id="energyStatusText">You need 1 energy to start a match.</p>
+      <p class="energyResetLine" id="energyResetText">Daily energy refills in 24h 00m</p>
+      <div class="menuBtns">
+        <button id="btnEnergyShop" class="bigBtn primaryShine" type="button">GET ENERGY WITH GEMS</button>
+        <button id="btnEnergyAd" class="bigBtn ghost" type="button">See Ad and get energy</button>
+        <button id="btnEnergyClose" class="bigBtn ghost" type="button">CLOSE</button>
+      </div>
+    </div>
+  </div>
+  <div id="pushOverlay" class="overlay pushOverlay hidden" role="dialog" aria-modal="true" aria-labelledby="pushTitle" aria-describedby="pushBody">
+    <div class="panel pushPanel">
+      <div class="pushCrest" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M32 8a4 4 0 0 0-4 4v1.6C20.500 15.500 16 22 16 30v10l-5 7v3h42v-3l-5-7V30c0-8-4.500-14.500-12-16.400V12a4 4 0 0 0-4-4z"/><path d="M25 53a7 7 0 0 0 14 0z"/></svg>
+      </div>
+      <img class="pushLogo" src="icons/arcane_cup_logo.png" alt="Arcane Cup" draggable="false">
+      <div class="pushCopy">
+        <h2 class="panelTitle" id="pushTitle"></h2>
+        <p class="sub" id="pushBody"></p>
+        <p class="pushRow"><span aria-hidden="true">⚔</span><span id="pushRow"></span></p>
+      </div>
+      <div class="pushActions">
+        <button id="btnPushLater" class="bigBtn ghost" type="button"></button>
+        <button id="btnPushEnable" class="bigBtn primaryShine" type="button"></button>
+      </div>
+    </div>
+  </div>
+  <dialog id="bestGoalDialog" class="bestGoalDialog" aria-labelledby="bestGoalTitle" aria-describedby="bestGoalCaption">
+    <header class="bestGoalHeader">
+      <div class="bestGoalMeta">
+        <div class="bestGoalTitleRow">
+          <span class="bestGoalTag">★ REPLAY</span>
+          <h2 id="bestGoalTitle">BEST GOAL</h2>
+        </div>
+        <p id="bestGoalCaption"></p>
+      </div>
+      <button id="btnCloseHighlight" class="bestGoalCloseBtn" type="button" autofocus>← RESULTS</button>
+    </header>
+    <div class="bestGoalStage">
+      <canvas id="bestGoalCanvas" role="img" aria-label="Animated replay of the best goal"></canvas>
+    </div>
+    <footer class="bestGoalFooter">
+      <button id="btnReplayHighlight" class="bestGoalReplayBtn" type="button">↻ WATCH AGAIN</button>
+    </footer>
+  </dialog>
 </div>
-<script src="app-version.js?v=1"></script>
+<script src="app-version.js?v=3"></script>
+<script src="firebase-bridge.js?v=5"></script>
+<script src="push-prompt.js?v=2"></script>
 <script src="vendor/supabase.js?v=1"></script>
 <script src="supabase-config.js?v=1"></script>
-<script src="shared.js?v=7"></script>
-<script src="supabase-sync.js?v=3"></script>
-<script src="supabase-updater.js?v=1"></script>
+<script src="shared.js?v=25"></script>
+<script src="supabase-sync.js?v=8"></script>
+  <script src="multiplayer.js?v=8"></script>
+<script src="supabase-updater.js?v=3"></script>
+<script src="football/scripts.js?v=2"></script>
+<script src="abrak-ads.js?v=26"></script>
+<script src="abrak-ads-host.js?v=28"></script>
 <script>
   (window.ArcaneSupabase ? ArcaneSupabase.ready() : Promise.resolve()).finally(function () {
-    var s = document.createElement('script');
-    s.src = 'game.js?v=9';
-    document.body.appendChild(s);
+    var files = window.ARCANE_FOOTBALL_SCRIPTS || ['game.js'];
+    var versions = {
+      'football/ns.js': 2,
+      'football/data.js': 2,
+      'football/sim.js': 3,
+      'football/render.js': 2,
+      'football/runtime.js': 11,
+      'football/ui.js': 12,
+      'football/ranked.js': 6,
+      'game.js': 76
+    };
+    (function next(i) {
+      if (i >= files.length) return;
+      var s = document.createElement('script');
+      var file = files[i];
+      s.src = file + '?v=' + (versions[file] || 1);
+      s.onload = function () { next(i + 1); };
+      document.body.appendChild(s);
+    })(0);
   });
 </script>
 </body>
