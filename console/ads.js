@@ -32,6 +32,8 @@ function mediaKind(format, row) {
 const ALL_FORMATS = FORMATS.map((f) => f.id);
 
 const STUDIO_VIDEOS = [
+  { label: 'Riddle Diary promo (9:16)', path: 'https://cdn.jsdelivr.net/gh/sadjadtalakoob74/abrak-ads-media@e7743f758af6ffa9ba1ab484efb3e92c8939a098/videos/riddle-diary-promo.mp4' },
+  { label: 'Winterhollow promo (9:16)', path: 'https://cdn.jsdelivr.net/gh/sadjadtalakoob74/abrak-ads-media@82f3541bb3508c50bbda81a660c9c11bf47aff14/videos/winterhollow-promo.mp4' },
   { label: 'Arcane Cup promo (16:9)', path: 'https://cdn.jsdelivr.net/gh/sadjadtalakoob74/abrak-ads-media@a8d132b471ba361549bfaefcea519f0ee78e1556/videos/arcane-cup-promo.mp4' },
   { label: 'Abrak Studio reel (9:16)', path: 'https://cdn.jsdelivr.net/gh/sadjadtalakoob74/abrak-ads-media@a8d132b471ba361549bfaefcea519f0ee78e1556/videos/abrak-studio-promo-reel.mp4' },
   { label: 'MyTasks showreel (16:9)', path: 'https://cdn.jsdelivr.net/gh/sadjadtalakoob74/abrak-ads-media@a8d132b471ba361549bfaefcea519f0ee78e1556/videos/mytasks-showreel.mp4' },
