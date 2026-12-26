@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#17172F">
+  <title>Console · Abrak Studio</title>
+  <link rel="icon" href="/favicon-192.png" type="image/png">
+  <link rel="stylesheet" href="/assets/abrak-colors.css">
+  <link rel="stylesheet" href="/assets/abrak-typography.css">
+  <link rel="stylesheet" href="/console/console.css?v=ads12">
+</head>
+<body>
+  <!-- Same markup as mascotLoader(…, { full: true }) in loader.js, so it shows before any script runs. -->
+  <div id="app">
+    <div class="loader loader--full" role="status">
+      <div class="loader-stage" aria-hidden="true">
+        <span class="loader-star"></span><span class="loader-star"></span><span class="loader-star"></span>
+        <img src="/assets/img/abrak-mark.png" alt="" width="120" height="120">
+        <span class="loader-shadow"></span>
+      </div>
+      <p class="loader-text">Opening the console…</p>
+      <span class="loader-bar" aria-hidden="true"></span>
+      <div class="loader-slow">This is taking longer than usual.
+        <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">Reload</button></div>
+    </div>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+  <script src="/config.js"></script>
+  <script type="module" src="/console/console.js?v=payai3"></script>
+</body>
+</html>

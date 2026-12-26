@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Abrak AI icon">
+  <defs>
+    <linearGradient id="ai-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#271E54"/>
+      <stop offset="100%" stop-color="#6045A5"/>
+    </linearGradient>
+    <linearGradient id="ai-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE08A"/>
+      <stop offset="100%" stop-color="#F5BD58"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#ai-bg)"/>
+  <circle cx="192" cy="64" r="44" fill="#B7A2E8" opacity="0.18"/>
+  <!-- Soft cloud base -->
+  <path d="M74 176h104c18.8 0 34-14.6 34-32.6 0-16.4-12.6-30-29-32.2-4.8-22-24.8-38.2-48.6-38.2-21.6 0-40.2 13.6-47 32.8-2.4-.4-4.8-.6-7.4-.6-20.4 0-37 16-37 35.8S53.6 176 74 176z" fill="#FBF8F4" opacity="0.95"/>
+  <!-- Main AI four-point star -->
+  <path d="M132 96l7.5 22.5L162 126l-22.5 7.5L132 156l-7.5-22.5L102 126l22.5-7.5z" fill="url(#ai-gold)"/>
+  <!-- Accent sparkles -->
+  <path d="M188 76l3.2 9.8 9.8 3.2-9.8 3.2-3.2 9.8-3.2-9.8-9.8-3.2 9.8-3.2z" fill="#FFE08A"/>
+  <circle cx="84" cy="90" r="5" fill="#B7A2E8"/>
+</svg>

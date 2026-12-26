@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Abrak Pay icon">
+  <defs>
+    <linearGradient id="pay-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A2648"/>
+      <stop offset="100%" stop-color="#2D6A73"/>
+    </linearGradient>
+    <linearGradient id="pay-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE08A"/>
+      <stop offset="100%" stop-color="#F5BD58"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#pay-bg)"/>
+  <circle cx="68" cy="64" r="46" fill="#5CE1C6" opacity="0.14"/>
+  <!-- Payment card -->
+  <rect x="44" y="76" width="168" height="112" rx="20" fill="#FBF8F4" opacity="0.96"/>
+  <rect x="44" y="102" width="168" height="22" fill="#23335A"/>
+  <rect x="64" y="142" width="52" height="14" rx="7" fill="#D8D2E8"/>
+  <rect x="64" y="162" width="32" height="10" rx="5" fill="#E6E2F0"/>
+  <!-- Verified coin badge -->
+  <circle cx="176" cy="158" r="30" fill="url(#pay-gold)"/>
+  <path d="M163 158l9 9 18-19" fill="none" stroke="#1A2648" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
