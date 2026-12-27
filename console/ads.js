@@ -357,6 +357,17 @@ export function renderAds(view, ctx) {
         kind: 'video',
       })),
     ];
+    const refreshSelection = () => {
+      const hasFixed = !!((draft.image_url || '').trim() || (draft.video_url || '').trim());
+      grid.querySelectorAll('.ad-pf-thumb').forEach((b) => {
+        if (b.dataset.kind === 'shuffle') {
+          b.classList.toggle('selected', !hasFixed);
+        } else {
+          const cur = b.dataset.kind === 'video' ? (draft.video_url || '').trim() : (draft.image_url || '').trim();
+          b.classList.toggle('selected', cur === b.dataset.url);
+        }
+      });
+    };
     const selectItem = (item) => {
       if (item.kind === 'video') {
         draft.video_url = item.url;
@@ -365,29 +376,52 @@ export function renderAds(view, ctx) {
         draft.image_url = item.url;
         if (imageInput) imageInput.value = item.url;
       }
-      grid.querySelectorAll('.ad-pf-thumb').forEach((b) => {
-        const cur = b.dataset.kind === 'video' ? (draft.video_url || '').trim() : (draft.image_url || '').trim();
-        b.classList.toggle('selected', cur === b.dataset.url);
-      });
+      refreshSelection();
       mark();
       paintPreview();
     };
-    const grid = h('div', { class: 'ad-pf-grid' }, ...items.map((item) => {
+    const selectShuffle = () => {
+      draft.image_url = '';
+      draft.video_url = '';
+      if (imageInput) imageInput.value = '';
+      if (videoInput) videoInput.value = '';
+      refreshSelection();
+      mark();
+      paintPreview();
+    };
+    const hasFixedMedia = !!((draft.image_url || '').trim() || (draft.video_url || '').trim());
+    const shuffleTile = h('button', {
+      class: 'ad-pf-thumb ad-pf-shuffle' + (!hasFixedMedia ? ' selected' : ''),
+      type: 'button',
+      title: 'Shuffle (default): no fixed media — the SDK rotates through all eligible ads',
+      'data-url': '',
+      'data-kind': 'shuffle',
+      'aria-pressed': String(!hasFixedMedia),
+      onclick: selectShuffle,
+    },
+      h('span', { class: 'ad-pf-shuffle-icon', 'aria-hidden': 'true' }, '🔀'),
+      h('span', { class: 'ad-pf-tag' }, 'Shuffle · default'));
+    const grid = h('div', { class: 'ad-pf-grid' }, shuffleTile, ...items.map((item) => {
       const current = item.kind === 'video' ? (draft.video_url || '').trim() : (draft.image_url || '').trim();
       let mediaEl;
       if (item.kind === 'video') {
         mediaEl = h('video', {
-          src: `${item.previewUrl}#t=1.5`,
+          src: item.previewUrl,
           muted: true,
           playsinline: true,
           loop: true,
           preload: 'metadata',
         });
-        mediaEl.addEventListener('loadedmetadata', () => {
-          if (mediaEl.readyState >= 1 && mediaEl.currentTime < 0.1) {
-            try { mediaEl.currentTime = Math.min(1.5, (mediaEl.duration || 3) / 3); } catch {}
+        const seekToPoster = () => {
+          if (mediaEl.readyState >= 1 && mediaEl.duration) {
+            const target = Math.min(5, Math.max(0.6, mediaEl.duration * 0.25));
+            if (Math.abs(mediaEl.currentTime - target) > 0.3) {
+              try { mediaEl.currentTime = target; } catch {}
+            }
           }
-        }, { once: true });
+        };
+        mediaEl.addEventListener('loadedmetadata', seekToPoster, { once: true });
+        mediaEl.addEventListener('loadeddata', seekToPoster, { once: true });
       } else {
         mediaEl = h('img', { src: item.previewUrl, alt: item.caption, loading: 'lazy' });
       }

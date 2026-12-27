@@ -6,7 +6,7 @@ import { getMessaging, getToken, deleteToken, isSupported } from 'https://www.gs
 import { renderPortfolio, loadAppNames } from './portfolio.js?v=ads12';
 import { renderServices } from './services.js?v=svc2';
 import { renderContent } from './content.js?v=sec1';
-import { renderAds } from './ads.js?v=ads14';
+import { renderAds } from './ads.js?v=ads15';
 import { renderPay } from './pay.js?v=pay2';
 import { renderAi } from './ai.js?v=ai2';
 import { mascotLoader } from './loader.js?v=ads6';
