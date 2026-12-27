@@ -308,6 +308,37 @@ export function renderAds(view, ctx) {
       })));
   }
 
+  function openMediaPreview(item, onUse) {
+    const close = () => {
+      document.removeEventListener('keydown', onKey);
+      overlay.remove();
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    const media = item.kind === 'video'
+      ? h('video', { src: item.url, controls: true, autoplay: true, playsinline: true })
+      : h('img', { src: item.url, alt: item.caption || '' });
+    const overlay = h('div', {
+      class: 'ad-lightbox',
+      role: 'dialog',
+      'aria-modal': 'true',
+      onclick: (e) => { if (e.target === overlay) close(); },
+    },
+      h('div', { class: 'ad-lightbox-card' },
+        h('div', { class: 'ad-lightbox-head' },
+          h('strong', {}, item.caption || (item.kind === 'video' ? 'Video preview' : 'Image preview')),
+          h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: close, 'aria-label': 'Close preview' }, '×')),
+        h('div', { class: 'ad-lightbox-body' }, media),
+        h('div', { class: 'ad-lightbox-foot' },
+          h('a', { class: 'btn btn-ghost btn-sm', href: item.url, target: '_blank', rel: 'noopener' }, 'Open file ↗'),
+          h('button', {
+            class: 'btn btn-gold btn-sm',
+            type: 'button',
+            onclick: () => { onUse(); close(); },
+          }, item.kind === 'video' ? 'Use this video' : 'Use this image'))));
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(overlay);
+  }
+
   function portfolioMediaPicker(imageInput, videoInput) {
     const pfApp = portfolioBySlug.get(draft.slug);
     const items = [
@@ -326,34 +357,69 @@ export function renderAds(view, ctx) {
         kind: 'video',
       })),
     ];
+    const selectItem = (item) => {
+      if (item.kind === 'video') {
+        draft.video_url = item.url;
+        if (videoInput) videoInput.value = item.url;
+      } else {
+        draft.image_url = item.url;
+        if (imageInput) imageInput.value = item.url;
+      }
+      grid.querySelectorAll('.ad-pf-thumb').forEach((b) => {
+        const cur = b.dataset.kind === 'video' ? (draft.video_url || '').trim() : (draft.image_url || '').trim();
+        b.classList.toggle('selected', cur === b.dataset.url);
+      });
+      mark();
+      paintPreview();
+    };
     const grid = h('div', { class: 'ad-pf-grid' }, ...items.map((item) => {
       const current = item.kind === 'video' ? (draft.video_url || '').trim() : (draft.image_url || '').trim();
+      let mediaEl;
+      if (item.kind === 'video') {
+        mediaEl = h('video', {
+          src: `${item.previewUrl}#t=1.5`,
+          muted: true,
+          playsinline: true,
+          loop: true,
+          preload: 'metadata',
+        });
+        mediaEl.addEventListener('loadedmetadata', () => {
+          if (mediaEl.readyState >= 1 && mediaEl.currentTime < 0.1) {
+            try { mediaEl.currentTime = Math.min(1.5, (mediaEl.duration || 3) / 3); } catch {}
+          }
+        }, { once: true });
+      } else {
+        mediaEl = h('img', { src: item.previewUrl, alt: item.caption, loading: 'lazy' });
+      }
+      const zoomBtn = h('span', {
+        class: 'ad-pf-zoom',
+        role: 'button',
+        tabindex: '0',
+        title: 'Preview full size',
+        'aria-label': 'Preview full size',
+        onclick: (e) => { e.stopPropagation(); openMediaPreview(item, () => selectItem(item)); },
+        onkeydown: (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault(); e.stopPropagation();
+            openMediaPreview(item, () => selectItem(item));
+          }
+        },
+      }, '⤢');
       const thumb = h('button', {
         class: 'ad-pf-thumb' + (current === item.url ? ' selected' : ''),
         type: 'button',
         title: item.caption || (item.kind === 'video' ? 'Use video' : 'Use portfolio image'),
         'data-url': item.url,
         'data-kind': item.kind,
-        onclick: () => {
-          if (item.kind === 'video') {
-            draft.video_url = item.url;
-            if (videoInput) videoInput.value = item.url;
-          } else {
-            draft.image_url = item.url;
-            if (imageInput) imageInput.value = item.url;
-          }
-          grid.querySelectorAll('.ad-pf-thumb').forEach((b) => {
-            const cur = b.dataset.kind === 'video' ? (draft.video_url || '').trim() : (draft.image_url || '').trim();
-            b.classList.toggle('selected', cur === b.dataset.url);
-          });
-          mark();
-          paintPreview();
-        },
+        onclick: () => selectItem(item),
       },
-        item.kind === 'video'
-          ? h('video', { src: item.previewUrl, muted: true, preload: 'metadata' })
-          : h('img', { src: item.previewUrl, alt: item.caption, loading: 'lazy' }),
-        h('span', { class: 'ad-pf-tag' }, item.kind === 'video' ? '▶ Video' : 'Image'));
+        mediaEl,
+        zoomBtn,
+        h('span', { class: 'ad-pf-tag' }, item.caption || (item.kind === 'video' ? '▶ Video' : 'Image')));
+      if (item.kind === 'video') {
+        thumb.addEventListener('mouseenter', () => { mediaEl.play().catch(() => {}); });
+        thumb.addEventListener('mouseleave', () => { mediaEl.pause(); });
+      }
       return thumb;
     }));
     return h('div', { class: 'ad-pf-media' },
