@@ -193,7 +193,12 @@ function updateBadge() {
 }
 function setActive(key) {
   document.querySelectorAll('.topbar nav a').forEach((a) => {
-    if (a.dataset.key === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (a.dataset.key === key) {
+      a.setAttribute('aria-current', 'page');
+      a.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    } else {
+      a.removeAttribute('aria-current');
+    }
   });
 }
 async function route() {
