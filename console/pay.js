@@ -3,6 +3,7 @@
 
 import { mascotLoader } from './loader.js?v=ads6';
 import { imageUrl } from './portfolio.js?v=ads12';
+import { payRequestsCard } from './pay-requests.js?v=pay3';
 
 const TABLE = 'pay_app_configs';
 
@@ -42,6 +43,7 @@ export function renderPay(view, ctx) {
       h('div', {}, h('h2', { style: 'margin:0 0 4px' }, 'Abrak Pay'),
         h('p', { class: 'muted', style: 'margin:0' },
           'Configure payment rails per app — Support ticket, Google Play, and Cafe Bazaar — then apply.'))),
+    payRequestsCard(ctx),
     err,
     h('div', { class: 'ad-layout' },
       h('div', { class: 'card ad-side' }, h('h3', {}, 'Apps'), list),
